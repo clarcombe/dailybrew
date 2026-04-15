@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Brew">
+<title>Daily Brew</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0f0a; --surface: #111811; --surface2: #162016;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+    --text: #e8ede4; --text2: #8a9e82; --text3: #4a5e44;
+    --accent: #7cb87a; --accent2: #a8d4a6; --amber: #d4a847;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; overflow-x: hidden; }
+  body { min-height: 100vh; min-height: -webkit-fill-available; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .app { max-width: 430px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 0 0 72px; }
+  .header { padding: 48px 24px 16px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .day-label { font-size: 10px; letter-spacing: 0.18em; color: var(--text3); text-transform: uppercase; margin-bottom: 4px; }
+  .date-display { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--text); line-height: 1; }
+  .office-badge { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--amber); color: var(--amber); margin-top: 4px; }
+  .office-badge.hidden { display: none; }
+  .drink-card { margin: 0 16px; background: var(--surface); border: 1px solid var(--border2); border-radius: 20px; overflow: hidden; animation: fadeUp 0.4s ease forwards; }
+  .drink-color-bar { height: 3px; transition: background 0.5s ease; }
+  .drink-card-top { padding: 24px 20px 16px; }
+  .drink-type-tag { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+  .drink-name { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; margin-bottom: 6px; }
+  .drink-tagline { font-size: 12px; color: var(--text2); line-height: 1.6; font-style: italic; font-family: 'Playfair Display', serif; }
+  .drink-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--border); }
+  .metric { padding: 12px 8px; border-right: 1px solid var(--border); text-align: center; }
+  .metric:last-child { border-right: none; }
+  .metric-icon { font-size: 13px; margin-bottom: 3px; }
+  .metric-val { font-size: 10px; color: var(--text2); }
+  .metric-label { font-size: 9px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+  .section-card { margin: 10px 16px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; animation: fadeUp 0.4s 0.08s ease both; }
+  .section-header { padding: 14px 20px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .section-title { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text3); }
+  .section-sub { font-size: 10px; color: var(--accent); }
+  .ingredient { display: flex; align-items: center; justify-content: space-between; padding: 11px 20px; border-bottom: 1px solid var(--border); }
+  .ingredient:last-child { border-bottom: none; }
+  .ing-left { display: flex; align-items: center; gap: 10px; }
+  .ing-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .ing-name { font-size: 12px; color: var(--text); }
+  .ing-note { font-size: 10px; color: var(--text3); margin-top: 1px; font-style: italic; font-family: 'Playfair Display', serif; }
+  .ing-amount { font-size: 11px; color: var(--accent2); text-align: right; flex-shrink: 0; margin-left: 8px; }
+  .steps-inner { padding: 10px 20px 14px; }
+  .step { display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; }
+  .step:last-child { margin-bottom: 0; }
+  .step-num { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--text3); flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .generate-btn { margin: 14px 16px 0; padding: 17px; background: var(--accent); color: #0a0f0a; border: none; border-radius: 14px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; width: calc(100% - 32px); animation: fadeUp 0.4s 0.16s ease both; }
+  .generate-btn:active { transform: scale(0.98); background: var(--accent2); }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,15,10,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
+  .nav-btn { background: none; border: none; color: var(--text3); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; padding: 6px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: color 0.2s; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn-icon { font-size: 17px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .page-header { padding: 48px 24px 16px; font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; }
+  .stash-group-label { padding: 10px 20px 4px; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3); }
+  .stash-item { margin: 0 16px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .stash-name { font-size: 12px; color: var(--text); }
+  .stash-cat { font-size: 9px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .toggle { width: 42px; height: 24px; background: var(--surface2); border-radius: 99px; border: 1px solid var(--border2); position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle::after { content: ''; position: absolute; width: 16px; height: 16px; background: var(--text); border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s; }
+  .toggle.on::after { transform: translateX(18px); }
+  .history-item { margin: 0 16px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+  .history-date { font-size: 9px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
+  .history-name { font-size: 13px; font-family: 'Playfair Display', serif; color: var(--text); }
+  .history-tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .tag { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border2); color: var(--text3); }
+  .empty-state { padding: 60px 24px; text-align: center; color: var(--text3); font-size: 12px; line-height: 2.2; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="view active" id="view-today">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="day-label">Today</div>
+          <div class="date-display" id="today-date"></div>
+        </div>
+        <div class="office-badge hidden" id="office-badge">Office day</div>
+      </div>
+    </div>
+    <div class="drink-card" id="drink-card">
+      <div class="drink-color-bar" id="color-bar"></div>
+      <div class="drink-card-top">
+        <div class="drink-type-tag" id="drink-type-tag"></div>
+        <div class="drink-name" id="drink-name">Loading...</div>
+        <div class="drink-tagline" id="drink-tagline"></div>
+      </div>
+      <div class="drink-metrics">
+        <div class="metric"><div class="metric-icon">🌙</div><div class="metric-val" id="m-sleep">—</div><div class="metric-label">Sleep</div></div>
+        <div class="metric"><div class="metric-icon">⚡</div><div class="metric-val" id="m-energy">—</div><div class="metric-label">Energy</div></div>
+        <div class="metric"><div class="metric-icon">✦</div><div class="metric-val" id="m-mood">—</div><div class="metric-label">Mood</div></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Ingredients</span><span class="section-sub">makes 1 litre</span></div>
+      <div id="ingredients-list"></div>
+    </div>
+    <div class="section-card" style="animation-delay:0.12s">
+      <div class="section-header"><span class="section-title">Method</span></div>
+      <div class="steps-inner" id="steps-list"></div>
+    </div>
+    <button class="generate-btn" onclick="generateDrink()">↻ &nbsp; New drink</button>
+  </div>
+
+  <div class="view" id="view-stash">
+    <div class="page-header">Your stash</div>
+    <div id="stash-list"></div>
+  </div>
+
+  <div class="view" id="view-history">
+    <div class="page-header">History</div>
+    <div id="history-list"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-today" onclick="switchTab('today')"><span class="nav-btn-icon">🧉</span>Today</button>
+    <button class="nav-btn" id="nav-stash" onclick="switchTab('stash')"><span class="nav-btn-icon">🗄</span>Stash</button>
+    <button class="nav-btn" id="nav-history" onclick="switchTab('history')"><span class="nav-btn-icon">📋</span>History</button>
+  </nav>
+</div>
+
+<script>
+const INGREDIENTS = {
+  grape:{name:'White grape concentrate (FruttaMax)',cat:'base'},
+  mate:{name:'Yerba maté syrup',cat:'base'},
+  macamate:{name:'Maca maté syrup',cat:'base'},
+  passion:{name:'Passionflower extract drops',cat:'calm'},
+  bpf:{name:'Butterfly pea flower powder',cat:'base'},
+  guarana:{name:'Guarana powder',cat:'boost'},
+  lemonbalm:{name:'Lemon balm drops',cat:'calm'},
+  schisandra:{name:'Schisandra extract drops',cat:'adapt'},
+  monkfruit:{name:'Monk fruit sweetener',cat:'sweet'},
+  lemonjuice:{name:'Lemon juice (fresh)',cat:'acid'},
+  ginger:{name:'Fresh ginger slice',cat:'spice'},
+  water:{name:'Sparkling water',cat:'base'},
+};
+
+const DRINKS=[
+  {name:'The Green Hour',tagline:"Maté, schisandra & guarana — clean morning ignition",color:'#7cb87a',type:'Energy · Morning',sleep:'Neutral',energy:'High',mood:'Lifted',
+   recipe:[{id:'mate',amount:'60ml',note:'your 2:1 syrup'},{id:'schisandra',amount:'8 drops'},{id:'guarana',amount:'¼ tsp',note:'~55mg caffeine'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~820ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve guarana powder in a splash of warm water first','Add maté syrup, lemon juice and schisandra drops to bottle','Add dissolved guarana and monk fruit','Fill to top with cold sparkling water, cap and invert']},
+  {name:'Blue Shift',tagline:"BPF turns purple when lemon hits — the most dramatic drink you'll make",color:'#4a6ec4',type:'Mood · Morning',sleep:'Neutral',energy:'Moderate',mood:'Elevated',
+   recipe:[{id:'bpf',amount:'¼ tsp powder',note:'dissolve in 150ml warm water first'},{id:'grape',amount:'40ml'},{id:'schisandra',amount:'6 drops'},{id:'lemonjuice',amount:'25ml',note:'watch it turn purple!'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~760ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve ¼ tsp BPF powder in 150ml warm water, stir until deep blue','Add grape concentrate to your bottle','Pour in the blue BPF solution','Add lemon juice last — watch it shift to vivid purple','Add schisandra, monk fruit, fill to top with sparkling water']},
+  {name:'Maca Surge',tagline:'Maca maté, ginger & schisandra — earthy, grounded, powerful',color:'#8aaa6a',type:'Energy · Morning',sleep:'Neutral',energy:'High',mood:'Focused',
+   recipe:[{id:'macamate',amount:'60ml'},{id:'grape',amount:'30ml'},{id:'guarana',amount:'¼ tsp',note:'~55mg caffeine'},{id:'schisandra',amount:'8 drops'},{id:'ginger',amount:'3 slices',note:'muddle before adding'},{id:'lemonjuice',amount:'20ml'},{id:'water',amount:'~820ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve guarana in a splash of warm water','Muddle ginger slices in the bottom of your bottle','Add maca maté syrup, grape concentrate, lemon juice','Add dissolved guarana and schisandra drops','Fill to top with cold sparkling water, shake gently']},
+  {name:'Morning Protocol',tagline:'Maté, guarana & grape — maximum output, zero ceremony',color:'#d4a847',type:'Energy · Morning',sleep:'Neutral',energy:'Very high',mood:'Sharp',
+   recipe:[{id:'mate',amount:'70ml',note:'strong 2:1 syrup'},{id:'grape',amount:'30ml'},{id:'guarana',amount:'½ tsp',note:'~110mg caffeine'},{id:'lemonjuice',amount:'15ml'},{id:'monkfruit',amount:'½ tsp'},{id:'water',amount:'~835ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve guarana in a splash of warm water first','Add maté syrup, grape concentrate and lemon juice','Add dissolved guarana and monk fruit','Fill to top with cold sparkling water']},
+  {name:'The Botanist',tagline:'BPF, schisandra & lemon balm — the five-flavour experience',color:'#7a4ac4',type:'Mood · Morning',sleep:'Neutral',energy:'Moderate',mood:'Creative',
+   recipe:[{id:'bpf',amount:'⅓ tsp powder',note:'dissolve in 150ml warm water'},{id:'grape',amount:'50ml'},{id:'schisandra',amount:'10 drops'},{id:'lemonbalm',amount:'10 drops'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~760ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve BPF powder in 150ml warm water until deep blue','Add grape concentrate and lemon juice — colour shifts purple','Add schisandra and lemon balm drops','Sweeten with monk fruit, fill to top with sparkling water']},
+  {name:'Maca Dawn',tagline:'Maca maté, BPF & guarana — dramatic colour, serious energy',color:'#6a7ec4',type:'Energy · Morning',sleep:'Neutral',energy:'High',mood:'Focused',
+   recipe:[{id:'macamate',amount:'50ml'},{id:'bpf',amount:'¼ tsp powder',note:'dissolve in 100ml warm water'},{id:'guarana',amount:'¼ tsp',note:'~55mg caffeine'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~820ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve BPF powder in 100ml warm water, stir until blue','Dissolve guarana in a separate splash of warm water','Add maca maté syrup, BPF solution and lemon juice to bottle','Add guarana and monk fruit, fill to top with sparkling water']},
+  {name:'Ginger Fire',tagline:'Maté, ginger & lemon — simplest, sharpest drink in the rotation',color:'#c4843a',type:'Energy · Morning',sleep:'Neutral',energy:'High',mood:'Alert',
+   recipe:[{id:'mate',amount:'60ml'},{id:'guarana',amount:'¼ tsp',note:'~55mg caffeine'},{id:'ginger',amount:'5 slices',note:'more = hotter'},{id:'lemonjuice',amount:'30ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~830ml',note:'fill to top of 1L bottle'}],
+   steps:['Steep ginger slices in 100ml hot water 5 min, cool','Dissolve guarana in a splash of warm water','Add maté syrup, lemon juice, ginger water and guarana to bottle','Sweeten with monk fruit, fill to top with sparkling water']},
+  {name:'Grape Tonic',tagline:'White grape, schisandra & lemon — light, elegant, all-day',color:'#a8c47a',type:'Mood · All day',sleep:'Neutral',energy:'Gentle',mood:'Balanced',
+   recipe:[{id:'grape',amount:'60ml'},{id:'schisandra',amount:'8 drops'},{id:'lemonbalm',amount:'10 drops'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'½ tsp'},{id:'water',amount:'~900ml',note:'fill to top of 1L bottle'}],
+   steps:['Add grape concentrate and lemon juice to bottle','Add schisandra and lemon balm drops','Sweeten lightly with monk fruit','Fill to top with cold sparkling water']},
+  {name:'Calm Fire',tagline:'Maté, passionflower & guarana — energy with an edge of calm',color:'#c06848',type:'Energy · Morning',sleep:'Neutral',energy:'High',mood:'Balanced',
+   recipe:[{id:'mate',amount:'60ml'},{id:'passion',amount:'15 drops',note:'takes the edge off the caffeine'},{id:'guarana',amount:'¼ tsp',note:'~55mg caffeine'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~840ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve guarana in a splash of warm water','Add maté syrup and lemon juice to bottle','Add dissolved guarana, passionflower drops and monk fruit','Fill to top with cold sparkling water']},
+  {name:'Still Waters',tagline:'Maca maté, passionflower & schisandra — grounded and clear',color:'#5a7a6a',type:'Mood · Midday',sleep:'Neutral',energy:'Gentle',mood:'Grounded',
+   recipe:[{id:'macamate',amount:'50ml'},{id:'passion',amount:'20 drops'},{id:'schisandra',amount:'8 drops'},{id:'lemonjuice',amount:'15ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~905ml',note:'fill to top of 1L bottle'}],
+   steps:['Add maca maté syrup and lemon juice to bottle','Add passionflower and schisandra drops','Sweeten with monk fruit','Fill to top with cold sparkling water']},
+  {name:'The Clarity',tagline:'BPF, lemon balm & grape — calm focus without caffeine',color:'#4a8ab8',type:'Mood · Midday',sleep:'Neutral',energy:'Gentle',mood:'Clear',
+   recipe:[{id:'bpf',amount:'¼ tsp powder',note:'dissolve in 150ml warm water'},{id:'grape',amount:'45ml'},{id:'lemonbalm',amount:'15 drops'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~760ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve BPF powder in 150ml warm water until deep blue','Add grape concentrate and lemon juice — turns purple','Add BPF solution, lemon balm drops and monk fruit','Fill to top with sparkling water']},
+  {name:'Ginger Maca',tagline:'Maca maté, ginger & grape — warming midday reset',color:'#b8843a',type:'Energy · Midday',sleep:'Neutral',energy:'Moderate',mood:'Warm',
+   recipe:[{id:'macamate',amount:'55ml'},{id:'grape',amount:'30ml'},{id:'guarana',amount:'¼ tsp',note:'~55mg caffeine'},{id:'ginger',amount:'4 slices'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~820ml',note:'fill to top of 1L bottle'}],
+   steps:['Steep ginger in 80ml hot water 5 min, strain and cool','Dissolve guarana in a splash of warm water','Add maca maté syrup, grape concentrate, lemon juice and ginger water','Add guarana and monk fruit, fill to top with sparkling water']},
+  {name:'Five Senses',tagline:'Schisandra leads, everything else follows — a sensory masterclass',color:'#c47aa0',type:'Mood · Midday',sleep:'Neutral',energy:'Moderate',mood:'Elevated',
+   recipe:[{id:'schisandra',amount:'15 drops',note:'centre stage today'},{id:'grape',amount:'50ml'},{id:'lemonbalm',amount:'12 drops'},{id:'lemonjuice',amount:'25ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~890ml',note:'fill to top of 1L bottle'}],
+   steps:['Add grape concentrate and lemon juice to bottle','Add schisandra drops — taste one drop alone first if curious','Add lemon balm and monk fruit','Fill to top with cold sparkling water']},
+  {name:'Purple Haze',tagline:"BPF, passionflower & schisandra — the calmest purple drink you'll ever make",color:'#7a4ab8',type:'Mood · Midday',sleep:'Neutral',energy:'Gentle',mood:'Creative',
+   recipe:[{id:'bpf',amount:'¼ tsp powder',note:'dissolve in 120ml warm water'},{id:'passion',amount:'20 drops'},{id:'schisandra',amount:'8 drops'},{id:'grape',amount:'30ml'},{id:'lemonjuice',amount:'20ml',note:'turns it vivid purple'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~790ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve BPF powder in 120ml warm water until deep blue','Add grape concentrate and lemon juice — colour shifts to purple','Add BPF solution, passionflower and schisandra drops','Sweeten with monk fruit, fill to top with sparkling water']},
+  {name:'Guarana Rush',tagline:'Guarana, maca maté & ginger — when you really need to get it done',color:'#d4943a',type:'Energy · Morning',sleep:'Neutral',energy:'Very high',mood:'Driven',
+   recipe:[{id:'macamate',amount:'60ml'},{id:'guarana',amount:'½ tsp',note:'~110mg caffeine'},{id:'ginger',amount:'3 slices'},{id:'lemonjuice',amount:'25ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~840ml',note:'fill to top of 1L bottle'}],
+   steps:['Dissolve guarana in a splash of warm water','Muddle ginger in the bottom of your bottle','Add maca maté syrup, lemon juice and dissolved guarana','Sweeten with monk fruit, fill to top with sparkling water']},
+  {name:'The Diplomat',tagline:'Grape, passionflower & lemon balm — sophisticated, sociable, smooth',color:'#7a9a78',type:'Mood · All day',sleep:'Neutral',energy:'Gentle',mood:'Sociable',
+   recipe:[{id:'grape',amount:'60ml'},{id:'passion',amount:'15 drops'},{id:'lemonbalm',amount:'12 drops'},{id:'lemonjuice',amount:'20ml'},{id:'monkfruit',amount:'1 tsp'},{id:'water',amount:'~885ml',note:'fill to top of 1L bottle'}],
+   steps:['Add grape concentrate and lemon juice to bottle','Add passionflower and lemon balm drops','Sweeten with monk fruit','Fill to top with cold sparkling water']},
+];
+
+const CATS={base:'Bases & concentrates',boost:'Energy boosters',calm:'Calming',adapt:'Adaptogens',sweet:'Sweeteners',acid:'Acids & citrus',spice:'Spices'};
+let stash=JSON.parse(localStorage.getItem('db_stash')||'{}');
+let history=JSON.parse(localStorage.getItem('db_history')||'[]');
+let current=null;
+Object.keys(INGREDIENTS).forEach(k=>{if(stash[k]===undefined)stash[k]=true;});
+function saveStash(){localStorage.setItem('db_stash',JSON.stringify(stash));}
+function saveHistory(){localStorage.setItem('db_history',JSON.stringify(history));}
+function isOfficeDay(){const d=new Date().getDay();return d===2||d===5;}
+function formatDate(){const d=new Date();const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;}
+
+function generateDrink(){
+  const available=DRINKS.filter(d=>d.recipe.every(i=>stash[i.id]!==false));
+  if(!available.length){document.getElementById('drink-name').textContent='No drinks available';document.getElementById('drink-tagline').textContent='Toggle some ingredients back on in your stash';return;}
+  const pool=available.filter(d=>!current||d.name!==current.name);
+  current=(pool.length?pool:available)[Math.floor(Math.random()*(pool.length||available.length))];
+  history.unshift({date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),name:current.name,type:current.type,sleep:current.sleep,energy:current.energy,mood:current.mood});
+  if(history.length>60)history=history.slice(0,60);
+  saveHistory();
+  renderDrink(current);
+  const card=document.getElementById('drink-card');
+  card.style.animation='none';card.offsetHeight;card.style.animation='fadeUp 0.35s ease forwards';
+}
+
+function renderDrink(d){
+  document.getElementById('color-bar').style.background=d.color;
+  document.getElementById('drink-type-tag').textContent=d.type;
+  document.getElementById('drink-name').textContent=d.name;
+  document.getElementById('drink-tagline').textContent=d.tagline;
+  document.getElementById('m-sleep').textContent=d.sleep;
+  document.getElementById('m-energy').textContent=d.energy;
+  document.getElementById('m-mood').textContent=d.mood;
+  document.getElementById('ingredients-list').innerHTML=d.recipe.map(ing=>{
+    const info=INGREDIENTS[ing.id]||{name:ing.id};
+    return `<div class="ingredient"><div class="ing-left"><div class="ing-dot" style="background:${d.color}"></div><div><div class="ing-name">${info.name}</div>${ing.note?`<div class="ing-note">${ing.note}</div>`:''}</div></div><div class="ing-amount">${ing.amount}</div></div>`;
+  }).join('');
+  document.getElementById('steps-list').innerHTML=d.steps.map((s,i)=>
+    `<div class="step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`
+  ).join('');
+}
+
+function renderStash(){
+  const grouped={};
+  Object.entries(INGREDIENTS).forEach(([id,info])=>{(grouped[info.cat]=grouped[info.cat]||[]).push({id,...info});});
+  document.getElementById('stash-list').innerHTML=Object.entries(CATS).filter(([c])=>grouped[c]).map(([cat,label])=>
+    `<div class="stash-group-label">${label}</div>`+
+    grouped[cat].map(ing=>`<div class="stash-item"><div><div class="stash-name">${ing.name}</div><div class="stash-cat">${cat}</div></div><div class="toggle ${stash[ing.id]!==false?'on':''}" onclick="toggleStash('${ing.id}',this)"></div></div>`).join('')
+  ).join('');
+}
+
+function toggleStash(id,el){stash[id]=!stash[id];el.classList.toggle('on',stash[id]);saveStash();}
+
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!history.length){el.innerHTML='<div class="empty-state">No drinks yet.<br>Generate your first one.</div>';return;}
+  el.innerHTML=history.map(h=>`<div class="history-item"><div class="history-date">${h.date}</div><div class="history-name">${h.name}</div><div class="history-tags"><span class="tag">sleep: ${h.sleep}</span><span class="tag">energy: ${h.energy}</span><span class="tag">mood: ${h.mood}</span></div></div>`).join('');
+}
+
+function switchTab(name){
+  ['today','stash','history'].forEach(t=>{
+    document.getElementById('view-'+t).classList.toggle('active',t===name);
+    document.getElementById('nav-'+t).classList.toggle('active',t===name);
+  });
+  if(name==='stash')renderStash();
+  if(name==='history')renderHistory();
+}
+
+document.getElementById('today-date').textContent=formatDate();
+if(isOfficeDay())document.getElementById('office-badge').classList.remove('hidden');
+generateDrink();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
